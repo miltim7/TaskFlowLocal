@@ -17,6 +17,7 @@ import { CalendarView } from './CalendarView';
 import { CompletedView } from './CompletedView';
 import { ArchiveView } from './ArchiveView';
 import { TaskDetailPanel } from './TaskDetailPanel';
+import { TaskViewModal } from './TaskViewModal';
 import { EmptyState } from './EmptyState';
 
 const UI_KEY = 'taskflow.ui';
@@ -25,7 +26,8 @@ export function AppShell() {
   const { tasks, deleted, loading, error, createTask, reload } = useTasks();
   const [view, setView] = useState<ViewKey>('board');
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [viewingId, setViewingId] = useState<string | null>(null);   // модалка просмотра
+  const [editingId, setEditingId] = useState<string | null>(null);   // боковая панель редактирования
   const [hydrated, setHydrated] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -59,9 +61,13 @@ export function AppShell() {
   }, [view, filters, hydrated]);
 
   const allTags = useMemo(() => collectTags(tasks), [tasks]);
-  const selectedTask = useMemo(
-    () => tasks.find((t) => t.id === selectedId) ?? null,
-    [tasks, selectedId],
+  const viewingTask = useMemo(
+    () => tasks.find((t) => t.id === viewingId) ?? null,
+    [tasks, viewingId],
+  );
+  const editingTask = useMemo(
+    () => tasks.find((t) => t.id === editingId) ?? null,
+    [tasks, editingId],
   );
 
   const filteredTasks = useMemo(
@@ -86,7 +92,9 @@ export function AppShell() {
       if (view === 'calendar' || view === 'completed' || view === 'archive') {
         setView('board');
       }
-      setSelectedId(created.id);
+      // Сразу открываем редактирование, чтобы можно было ввести название
+      setViewingId(null);
+      setEditingId(created.id);
     }
   }, [createTask, view]);
 
@@ -120,6 +128,10 @@ export function AppShell() {
       if (e.key.toLowerCase() === 'n') {
         e.preventDefault();
         void handleNewTask();
+      } else if (e.key === 'Escape') {
+        // Закрываем самый верхний слой
+        if (editingId) { /* handled by panel itself */ return; }
+        if (viewingId) { setViewingId(null); return; }
       } else if (e.key === '1') setView('board');
       else if (e.key === '2') setView('list');
       else if (e.key === '3') setView('calendar');
@@ -130,8 +142,18 @@ export function AppShell() {
     return () => window.removeEventListener('keydown', onKey);
   }, [handleNewTask]);
 
-  const openTask = useCallback((task: Task) => setSelectedId(task.id), []);
-  const closePanel = useCallback(() => setSelectedId(null), []);
+  const openView = useCallback((task: Task) => {
+    setViewingId(task.id);
+    setEditingId(null);
+  }, []);
+
+  const openEdit = useCallback((task?: Task) => {
+    if (task) setEditingId(task.id);
+    setViewingId(null);
+  }, []);
+
+  const closeView = useCallback(() => setViewingId(null), []);
+  const closeEdit = useCallback(() => setEditingId(null), []); 
 
   const showFilterBar = view === 'board' || view === 'list';
 
@@ -173,20 +195,30 @@ export function AppShell() {
             }
           />
         ) : view === 'board' ? (
-          <KanbanBoard tasks={filteredTasks} sort={filters.sort} onOpenTask={openTask} />
+          <KanbanBoard tasks={filteredTasks} sort={filters.sort} onOpenTask={openView} />
         ) : view === 'list' ? (
-          <ListView tasks={filteredTasks} sort={filters.sort} onOpenTask={openTask} />
+          <ListView tasks={filteredTasks} sort={filters.sort} onOpenTask={openView} />
         ) : view === 'calendar' ? (
-          <CalendarView tasks={tasks} onOpenTask={openTask} />
+          <CalendarView tasks={tasks} onOpenTask={openView} />
         ) : view === 'completed' ? (
-          <CompletedView tasks={tasks} onOpenTask={openTask} />
+          <CompletedView tasks={tasks} onOpenTask={openView} />
         ) : (
-          <ArchiveView tasks={tasks} onOpenTask={openTask} />
+          <ArchiveView tasks={tasks} onOpenTask={openView} />
         )}
       </main>
 
-      {selectedTask && (
-        <TaskDetailPanel task={selectedTask} allTags={allTags} onClose={closePanel} />
+      {/* Модалка просмотра — открывается при клике на карточку */}
+      {viewingTask && !editingTask && (
+        <TaskViewModal
+          task={viewingTask}
+          onClose={closeView}
+          onEdit={() => openEdit(viewingTask)}
+        />
+      )}
+
+      {/* Боковая панель редактирования */}
+      {editingTask && (
+        <TaskDetailPanel task={editingTask} allTags={allTags} onClose={closeEdit} />
       )}
     </div>
   );

@@ -1600,3 +1600,195 @@ select {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ---------- Task View Modal ---------- */
+.view-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(12, 12, 18, 0.45);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.18s var(--ease);
+}
+.view-modal__card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: min(600px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  animation: popIn 0.2s var(--ease);
+  overflow: hidden;
+}
+.view-modal__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.view-modal__status-select {
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0 26px 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239a9aa5' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  color: var(--text);
+  cursor: pointer;
+}
+.view-modal__header-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.view-modal__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.view-modal__title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+  letter-spacing: -0.015em;
+  word-break: break-word;
+}
+.view-modal__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.prio-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+.view-modal__section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.view-modal__section-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.view-modal__text-block {
+  background: var(--bg-subtle);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.view-modal__checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.view-modal__checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  transition: background 0.12s;
+  cursor: pointer;
+}
+.view-modal__checklist-item:hover {
+  background: var(--bg-hover);
+}
+.view-modal__checklist-text {
+  font-size: 13.5px;
+  color: var(--text);
+}
+.view-modal__checklist-text--done {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+.view-modal__meta-footer {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Save button states */
+.btn--save-dirty {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn--save-dirty:hover {
+  background: var(--accent-hover);
+}
+.btn--save-saved {
+  background: var(--success-soft);
+  border-color: transparent;
+  color: var(--success);
+}
+.panel__dirty-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--warning);
+  background: var(--warning-soft);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.panel__dirty-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warning);
+  flex-shrink: 0;
+}
+
+@media (max-width: 620px) {
+  .view-modal {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .view-modal__card {
+    width: 100%;
+    max-height: 95vh;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-top-left-radius: 18px;
+    border-top-right-radius: 18px;
+  }
+}
