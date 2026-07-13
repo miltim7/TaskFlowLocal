@@ -1654,6 +1654,7 @@ select {
   margin-left: auto;
   display: flex;
   gap: 4px;
+  align-items: center;
 }
 .view-modal__body {
   flex: 1;
@@ -1778,12 +1779,27 @@ select {
   flex-shrink: 0;
 }
 
+/* Edit modal — центрированная панель редактирования */
+.edit-modal__card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: min(640px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  animation: popIn 0.2s var(--ease);
+  overflow: hidden;
+}
+
 @media (max-width: 620px) {
   .view-modal {
     padding: 0;
     align-items: flex-end;
   }
-  .view-modal__card {
+  .view-modal__card,
+  .edit-modal__card {
     width: 100%;
     max-height: 95vh;
     border-bottom-left-radius: 0;

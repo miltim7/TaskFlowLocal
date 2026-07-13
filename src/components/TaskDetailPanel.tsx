@@ -173,9 +173,13 @@ export function TaskDetailPanel({ task, allTags, onClose }: TaskDetailPanelProps
   }, [draft.status]);
 
   return (
-    <>
-      <div className="overlay" onMouseDown={() => void handleClose()} />
-      <aside className="panel" role="dialog" aria-label="Редактирование задачи">
+    <div className="view-modal" onMouseDown={() => void handleClose()}>
+      <div
+        className="edit-modal__card"
+        role="dialog"
+        aria-label="Редактирование задачи"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
 
         {/* ── Шапка ── */}
         <header className="panel__header">
@@ -357,7 +361,7 @@ export function TaskDetailPanel({ task, allTags, onClose }: TaskDetailPanelProps
             {task.completedAt && <span>Выполнено: {formatDateTime(task.completedAt)}</span>}
           </div>
         </div>
-      </aside>
-    </>
+      </div>
+    </div>
   );
 }

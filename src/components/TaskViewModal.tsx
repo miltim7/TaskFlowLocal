@@ -124,7 +124,7 @@ export function TaskViewModal({ task, onClose, onEdit }: TaskViewModalProps) {
             <div className="view-modal__header-actions">
               <button
                 type="button"
-                className="btn btn--primary btn--sm"
+                className="btn btn--primary"
                 onClick={(e) => { e.stopPropagation(); onEdit(); }}
                 title="Редактировать"
               >
@@ -175,6 +175,7 @@ export function TaskViewModal({ task, onClose, onEdit }: TaskViewModalProps) {
                   className="prio-dot"
                   style={{ background: priorityColor(task.priority) }}
                 />
+                <span style={{ color: 'var(--text-muted)', fontSize: 11, fontWeight: 500 }}>Приоритет:</span>
                 {PRIORITY_LABELS[task.priority]}
               </span>
 
